@@ -9,6 +9,7 @@ using ocpa.ro.api.Swagger;
 using ocpa.ro.domain.Abstractions.Access;
 using ocpa.ro.domain.Abstractions.Services;
 using ocpa.ro.domain.Constants;
+using ocpa.ro.domain.Extensions;
 using ocpa.ro.domain.Models.Configuration;
 using ocpa.ro.domain.Models.Content;
 using Serilog;
@@ -18,6 +19,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web;
 
 namespace ocpa.ro.api.Controllers
 {
@@ -31,15 +33,18 @@ namespace ocpa.ro.api.Controllers
     public class ContentController : ApiControllerBase
     {
         #region Private members
+
         private readonly IAccessService _accessService;
         private readonly IContentService _contentService;
         private readonly IMultipartRequestService _multipartRequestService;
         private readonly IContentRendererService _contentRendererService;
         private readonly IDistributedCache _cache;
         private readonly CacheConfig _config;
-        #endregion
+
+        #endregion Private members
 
         #region Constructor (DI)
+
         public ContentController(ILogger logger,
             IAccessService accessService,
             IContentService contentService,
@@ -57,7 +62,8 @@ namespace ocpa.ro.api.Controllers
             _cache = cache ?? throw new ArgumentNullException(nameof(cache));
             _config = settingsService.CacheSettings;
         }
-        #endregion
+
+        #endregion Constructor (DI)
 
         #region Public controller methods
 
@@ -244,9 +250,7 @@ namespace ocpa.ro.api.Controllers
 
                 if (!(data?.Length > 0))
                 {
-                    string reqUrl = Request.GetDisplayUrl();
-                    string reqPath = Request.Path;
-                    string reqRoot = reqUrl.Replace(reqPath, string.Empty);
+                    string reqRoot = $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
 
                     var ext = Path.GetExtension(resourcePath);
                     if (ext?.Length > 0)
@@ -290,6 +294,7 @@ namespace ocpa.ro.api.Controllers
 
             return NotFound($"Resource not found: {resourcePath}");
         }
-        #endregion
+
+        #endregion Public controller methods
     }
 }
